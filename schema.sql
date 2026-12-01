@@ -1,3 +1,4 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 BEGIN;
 CREATE TABLE IF NOT EXISTS accounts(id uuid PRIMARY KEY, email text UNIQUE NOT NULL CHECK(email=lower(email)), name text NOT NULL, phone text NOT NULL, kind text NOT NULL CHECK(kind IN ('personal','business')), company text NOT NULL DEFAULT '', password text NOT NULL, role text NOT NULL DEFAULT 'customer' CHECK(role IN ('customer','delivery','admin','developer')), verified boolean NOT NULL DEFAULT false, enabled boolean NOT NULL DEFAULT true, created timestamptz NOT NULL DEFAULT now());
 CREATE UNIQUE INDEX IF NOT EXISTS one_developer ON accounts(role) WHERE role='developer';

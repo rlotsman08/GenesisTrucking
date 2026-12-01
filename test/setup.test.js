@@ -1,11 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bootstrap,password,setupSecretMatches,validEmail,validPassword} from '../src/setup.js';
-import {webcrypto} from 'node:crypto';
+import {bootstrap,setupSecretMatches,validEmail,validPassword} from '../src/setup.js';
 const secret='a'.repeat(64);
 const base=()=>{
  let records=[], sent=[], limits=[], queries=[];
- const sql=async (strings,...args)=>{let q=strings.join('?');queries.push(q);if(q.startsWith('SELECT id'))return records.filter(r=>r.role==='developer');if(q.startsWith('INSERT INTO accounts')){if(records.some(r=>r.role==='developer'||r.email===args[1]))return [];let a={id:args[0],email:args[1],name:args[2],password:args[3],role:'developer',verified:false};records.push(a);return [a];}throw Error('Unexpected SQL')};
+ const sql=async (strings,...args)=>{let q=strings.join('?');queries.push(q);if(q.startsWith('SELECT crypt'))return [{hash:'$2a$12$'+'A'.repeat(53)}];if(q.startsWith('SELECT id'))return records.filter(r=>r.role==='developer');if(q.startsWith('INSERT INTO accounts')){if(records.some(r=>r.role==='developer'||r.email===args[1]))return [];let a={id:args[0],email:args[1],name:args[2],password:args[3],role:'developer',verified:false};records.push(a);return [a];}throw Error('Unexpected SQL')};
  return {records,sent,limits,queries,options:{sql,env:{BOOTSTRAP_SECRET:secret},secret,email:'owner@example.com',name:'New Developer',p:'long-password-123',confirm:'long-password-123',limit:async(...a)=>limits.push(a),key:'test',sendCode:async(a,p)=>sent.push([a,p]),uuid:()=> 'id',err:(status,message)=>{throw Object.assign(new Error(message),{status})}}};
 };
 test('setup secret must be strong, exact and case sensitive',()=>{assert.ok(setupSecretMatches(secret,secret));assert.ok(!setupSecretMatches('short','short'));assert.ok(!setupSecretMatches(secret.toUpperCase(),secret));assert.ok(!setupSecretMatches(secret,undefined));assert.ok(!setupSecretMatches(secret+' ',secret))});
@@ -16,4 +15,3 @@ test('initialized account cannot be replaced even with correct secret',async()=>
 test('existing ordinary email is never promoted by bootstrap',async()=>{let x=base();x.records.push({id:'customer',email:'owner@example.com',role:'customer'});await assert.rejects(bootstrap(x.options),{status:409});assert.equal(x.records[0].role,'customer')});
 test('mail failure leaves a recoverable unverified developer account',async()=>{let x=base();x.options.sendCode=async()=>{throw Object.assign(new Error('mail unavailable'),{status:503})};let r=await bootstrap(x.options);assert.ok(r.warning);assert.equal(r.email,'owner@example.com');assert.equal(x.records[0].verified,false);await assert.rejects(bootstrap(x.options),{status:409})});
 test('concurrent setup attempts have at most one successful insert (mock uniqueness)',async()=>{let x=base();let r=await Promise.allSettled([bootstrap(x.options),bootstrap({...x.options,email:'other@example.com'})]);assert.equal(r.filter(x=>x.status==='fulfilled').length,1);assert.equal(x.records.length,1)});
-test('new Node crypto hash is compatible with V4 WebCrypto hash format',async()=>{let salt='abcd'.repeat(8),p='legacy-password-123',te=new TextEncoder(),k=await webcrypto.subtle.importKey('raw',te.encode(p),'PBKDF2',false,['deriveBits']);let old=await webcrypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode(salt),iterations:600000},k,256);assert.equal(await password(p,salt),salt+':'+Buffer.from(old).toString('hex'))});

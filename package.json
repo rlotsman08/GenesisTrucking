@@ -1,1 +1,18 @@
-{"name":"genesis-transport-v4","private":true,"type":"module","scripts":{"dev":"wrangler dev","deploy":"wrangler deploy","test":"node --test","check":"node --check src/index.js && node --check public/static/app.js"},"dependencies":{"@neondatabase/serverless":"^1.0.2"},"devDependencies":{"wrangler":"^4.0.0"}}
+{
+  "name": "genesis-transport-v4-1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test",
+    "check": "node --check src/index.js && node --check src/setup.js && node --check public/static/app.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "version": "4.1.0"
+}

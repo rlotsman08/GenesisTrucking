@@ -1,5 +1,5 @@
 {
-  "name": "genesis-transport-v4",
+  "name": "genesis",
   "main": "src/index.js",
   "compatibility_date": "2026-11-30",
   "assets": {
@@ -8,13 +8,10 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": true
   },
-  "vars": {
-    "DEVELOPER_EMAIL": "romanlotsman22@gmail.com",
-    "MAIL_FROM": "Genesis Transport <noreply@YOUR-DOMAIN.example>"
-  },
   "triggers": {
     "crons": [
       "*/5 * * * *"
     ]
-  }
+  },
+  "keep_vars": true
 }

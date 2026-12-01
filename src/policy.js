@@ -1,0 +1,6 @@
+export const staff=r=>r==='admin'||r==='developer';
+export const manage=(r,t)=>r==='developer'?t!=='developer':r==='admin'&&['customer','delivery'].includes(t);
+export const review=(r,t)=>r==='developer'&&['admin','delivery'].includes(t)||r==='admin'&&t==='delivery';
+export const stages=['Quote requested','Under review','Quote provided','Quote accepted','Delivery assigned','Pickup scheduled','Picked up','In transit','Delivered','Completed'];
+export function transition(role,current,next,owned,assigned){if(role==='customer')return owned&&current==='Quote provided'&&['Quote accepted','Rejected'].includes(next);if(role==='delivery')return assigned&&['Delivery assigned','Pickup scheduled','Picked up','In transit'].includes(current)&&stages[stages.indexOf(current)+1]===next;if(!staff(role))return false;return current!== 'Completed'&& !['Cancelled','Rejected'].includes(current)&&((current==='Delayed'&&['Pickup scheduled','Picked up','In transit'].includes(next))||['Cancelled','Rejected'].includes(next)||(['Delivery assigned','Pickup scheduled','Picked up','In transit'].includes(current)&&next==='Delayed')||(stages.indexOf(current)>=0&&stages[stages.indexOf(current)+1]===next&&next!=='Quote accepted'));}
+export const visible=(u,q)=>staff(u.role)||u.role==='delivery'&&q.driver===u.id||q.uid===u.id;

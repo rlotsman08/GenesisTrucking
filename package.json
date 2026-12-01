@@ -1,5 +1,5 @@
 {
-  "name": "genesis-transport-v4-1",
+  "name": "genesis-transport-v4-2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,5 +14,5 @@
   "devDependencies": {
     "wrangler": "^4.0.0"
   },
-  "version": "4.1.0"
+  "version": "4.2.0"
 }

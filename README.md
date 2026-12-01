@@ -1,3 +1,7 @@
+# V4.2 branding update
+
+This package retains the V4.1 backend, schema, secrets and Worker name. It replaces the global header wordmark with the supplied logo and adds browser icons. No database migration is needed when upgrading from V4.1. Existing V4-to-V4.1 migration instructions still apply for older installations.
+
 # Genesis Transport V4.1
 Cloudflare Worker + Neon PostgreSQL + Resend. Reuses V3 static assets, with a new Worker backend and dashboard. No maps, no GPS tracking, no API key for addresses. No existing website or database has been modified.
 

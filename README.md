@@ -1,4 +1,10 @@
-# Genesis Transport V4.4
+# V4.6 mobile update
+
+Responsive public navigation, left-side modal workspace drawer on phones, touch-sized controls, scrollable user tables with search and filters, and mobile-friendly forms. Desktop sidebar remains. No new backend changes, secrets, or database migration from V4.5. If upgrading from V4.4, run upgrade-v4.4-to-v4.5.sql first.
+
+Validation: 27 existing tests and syntax checks passed. Browser navigation was blocked by the test environment; verify mobile layout and drawer interactions on deployed staging before release.
+
+# Genesis Transport V4.5
 Cloudflare Worker + Neon PostgreSQL + Gmail API (optional Resend fallback). V4.3 retains the V4.2 logo and features, and moves expensive password hashing to PostgreSQL pgcrypto. Reuses V3 static assets, with a new Worker backend and dashboard. No maps, no GPS tracking, no API key for addresses. No existing website or database has been modified.
 
 ## Deploy to a new staging database first
@@ -64,3 +70,12 @@ References: https://www.postgresql.org/docs/current/pgcrypto.html ; https://deve
 
 ## V4.4 update
 No database migration is needed from V4.3. Gmail is the default mail transport; see GMAIL_SETUP.md. The header now shows a keyboard-accessible initials avatar and dropdown with dashboard and logout links. The OTP page has separate, full-width actions, visual spacing, positive feedback, numeric input and duplicate-click prevention. Existing features and logo are retained. No live Gmail authorization or browser testing has been performed.
+
+## V4.5 upgrade (required before deploy)
+Back up the existing Neon database. Run `upgrade-v4.4-to-v4.5.sql` in the same Neon branch/database that the Worker uses. Fresh deployments use `schema.sql`. No destructive changes or new secrets. Keep Gmail configuration and existing security secrets; no changes to the email transport. Replace repository files, run `npm install`, `npm run check`, `npm test`, then `npx wrangler deploy`. Cloudflare build command remains empty; deploy command is `npx wrangler deploy`.
+
+The left sidebar contains role-specific navigation, Public Blogs, Community, Appearance. The Users directory shows authorized accounts only (developer self-account remains protected), role avatars, counts of all quote requests, completed/assigned deliveries and average verified-shipment ratings with counts. Search, role/status filters, sorting and pagination operate locally on the authorized response. Customers may leave one rating and optional comment per delivered/completed shipment they own with an assigned driver. Delivery staff can read their own feedback; staff can read delivery feedback. Community is visible only to authenticated verified/enabled accounts; everyone can post plain text, with role at time of posting. Authors can hide their posts; staff can moderate only accounts within their management scope. Feed displays latest 100 visible posts. Themes and palette are browser-local, not synchronized. Public blog publishing remains admin/developer only.
+
+Design references: IBM Carbon Data Table https://www.carbondesignsystem.com/building-blocks/core/components/data-table/guidelines ; Atlassian design tokens https://atlassian.design/foundations/design-tokens ; GitHub Discussions categories and moderation https://docs.github.com/en/discussions/managing-discussions-for-your-community/moderating-discussions .
+
+Live database migration, API tests against Neon and Cloudflare deployment, and actual Gmail delivery must be verified before launch. No change to the Gmail OAuth implementation or its token expiry restrictions.
